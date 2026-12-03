@@ -1,27 +1,59 @@
+########################################
+#
+# Ghia's Lid Driven Cavity: Water and Air LBM Phase Field
+#
+########################################
+
+########################################
+#
+# Imports
+#
 import numpy as np
 import matplotlib.pyplot as plt
 
+########################################
+#
+# Mesh Parameters
+#
 n = 7
 Nx = 2**n
 Ny = 2**n
-c_s = 1 / np.sqrt(3)
+
+########################################
+#
+# Simulation Conditions
+#
 Re = 1000 #(100, 400, 1000, 3200, 5000, 10000)
+
+########################################
+#
+# LBM & D2Q9 Parameters
+#
+c_s = 1 / np.sqrt(3)
 Ma = 0.1
-U_lid = Ma * c_s;
 nu = U_lid * (Nx - 1) / Re
 tau = (3 * nu) + 0.5
-
-print(tau)
-print(U_lid)
-
-maxIter = 50000
-Iter_Tol = 1e-7
-err = 1
+U_lid = Ma * c_s;
 
 cx = np.array([0, 1, 0, -1, 0, 1, -1, -1, 1])
 cy = np.array([0, 0, 1, 0, -1, 1, 1, -1, -1])
 w  = np.array([4/9, 1/9, 1/9, 1/9, 1/9, 1/36, 1/36, 1/36, 1/36])
 
+print(tau)
+print(U_lid)
+
+########################################
+#
+# Iteration Parameters]
+#
+maxIter = 50000
+Iter_Tol = 1e-7
+err = 1
+
+########################################
+#
+# Initialization
+#
 f = np.zeros((9, Ny, Nx))
 rho = np.ones((Ny, Nx))
 ux = np.zeros((Ny, Nx))
@@ -32,6 +64,10 @@ ux_old = ux.copy()
 for i in range(9):
     f[i, :, :] = w[i] * rho
 
+########################################
+#
+# Main Loop
+#
 for it in range(maxIter):
 
     rho = np.sum(f, axis=0)
@@ -46,6 +82,11 @@ for it in range(maxIter):
     
     for i in range(9):
         f[i, :, :] = np.roll(f[i, :, :], shift=(cy[i], cx[i]), axis=(0, 1))
+        
+    ########################################
+    #
+    # Boundary Conditions
+    #
         
     # Bottom
     f[2, 0, :] = f[4, 0, :]
@@ -73,12 +114,20 @@ for it in range(maxIter):
     
     if err < Iter_Tol:
         break
-        
+
+########################################
+#
+# Finalization
+#
 rho = np.sum(f, axis=0)
 ux = np.sum(f * cx[:, None, None], axis=0) / rho
 uy = np.sum(f * cy[:, None, None], axis=0) / rho
 X, Y = np.meshgrid(np.arange(Nx), np.arange(Ny))
 
+########################################
+#
+# Plots
+#
 plt.figure(figsize=(10, 4))
 plt.subplot(1, 2, 1)
 plt.imshow(np.sqrt(ux**2 + uy**2)/U_lid, origin='lower', cmap='jet')
