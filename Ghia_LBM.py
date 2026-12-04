@@ -1,6 +1,6 @@
 ########################################
 #
-# Ghia's Lid Driven Cavity: Water and Air LBM Phase Field
+# Ghia's Lid Driven Cavity
 #
 ########################################
 
@@ -130,10 +130,13 @@ X, Y = np.meshgrid(np.arange(Nx), np.arange(Ny))
 #
 plt.figure(figsize=(10, 4))
 plt.subplot(1, 2, 1)
-plt.imshow(np.sqrt(ux**2 + uy**2)/U_lid, origin='lower', cmap='jet')
-plt.streamplot(X, Y, ux/U_lid, uy/U_lid, density=1.2, color='white', linewidth=0.6, arrowsize=0.8)
+plt.imshow(np.sqrt(ux**2 + uy**2)/U_lid, origin='lower', cmap='viridis', extent = [0, 1, 0, 1], aspect = 'auto')
+plt.streamplot(X/(Nx-1), Y/(Ny-1), ux/U_lid, uy/U_lid, density=1.2, color='white', linewidth=0.6, arrowsize=0.8)
 plt.colorbar(label='|U|')
+plt.ylim(0, 1)
+plt.xlim(0, 1)
 plt.title('Lid-Driven Cavity, Re=1000')
+plt.tight_layout()
 
 # Ghia 1982 data, Re=1000, u along vertical centreline
 y_ghia = np.array([1.0, 0.9766, 0.9688, 0.9609, 0.9531, 0.8516, 0.7344, 0.6172, 0.5, 0.4531, 0.2813, 0.1719, 0.1016, 0.0703, 0.0625, 0.0547, 0.0])
