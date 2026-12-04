@@ -44,7 +44,7 @@ print(U_lid)
 
 ########################################
 #
-# Iteration Parameters]
+# Iteration Parameters
 #
 maxIter = 50000
 Iter_Tol = 1e-7
